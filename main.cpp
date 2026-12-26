@@ -39,7 +39,7 @@ bool isPossibleConfig(Board &board, std::vector<Piece> &remaining_pieces)
     size_t smallestPiece = 100;
     for (auto piece : remaining_pieces)
     {
-        size_t pieceSize = colorData[piece].shape.size();
+        size_t pieceSize = getShape(piece).size();
         if (pieceSize < smallestPiece)
         {
             smallestPiece = pieceSize;
@@ -74,7 +74,7 @@ bool dfs(Board &board, std::vector<Piece> remaining_pieces)
         return false;
     }
     Piece piece = remaining_pieces[remaining_pieces.size() - 1];
-    std::vector<Coord> &shape = colorData[piece].shape;
+    std::vector<Coord> &shape = getShape(piece);
     remaining_pieces.pop_back();
 
     for (uint8_t i = 0; i < BOARD_WIDTH; i++)

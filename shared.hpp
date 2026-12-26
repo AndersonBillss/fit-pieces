@@ -106,6 +106,11 @@ std::vector<ColorData> colorData = {
     },
 };
 
+std::vector<Coord> &getShape(Piece piece)
+{
+    return colorData[piece].shape;
+}
+
 void printBoard(Board &board)
 {
     std::string boardStr = "";
