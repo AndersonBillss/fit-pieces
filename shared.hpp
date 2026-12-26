@@ -59,6 +59,6 @@ bool inBounds(Board &board, Coord coord);
 
 bool fits(Board &board, std::vector<Coord> piece);
 
-void place(Board &board, std::vector<Coord> &piece, Piece color);
+void place(Board &board, const std::vector<Coord> &piece, Piece color);
 
 uint64_t getHash(Coord piece);

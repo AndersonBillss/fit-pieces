@@ -28,7 +28,7 @@ std::vector<ColorData> colorData{
     },
     {
         // Green
-        {{1, 0}, {2, 0}, {3, 0}, {0, 1}, {1, 1}},
+        {{0, 0}, {1, 0}, {2, 0}, {-1, 1}, {0, 1}},
         "42",
     },
     {
@@ -48,7 +48,7 @@ std::vector<ColorData> colorData{
     },
     {
         // Magenta
-        {{1, 0}, {2, 0}, {0, 1}, {1, 1}, {0, 2}},
+        {{0, 0}, {1, 0}, {-1, 1}, {0, 1}, {-1, 2}},
         "45",
     },
     {
@@ -63,7 +63,7 @@ std::vector<ColorData> colorData{
     },
     {
         // Gray
-        {{1, 0}, {0, 1}, {1, 1}, {2, 1}, {1, 2}},
+        {{0, 0}, {-1, 1}, {0, 1}, {1, 1}, {0, 2}},
         "48;5;245",
     },
 };
@@ -85,7 +85,7 @@ void printBoard(Board &board)
         }
         boardStr += "\n";
     }
-    std::cout << boardStr << std::endl;
+    std::cout << boardStr;
 }
 
 void eraseBoard()
@@ -95,7 +95,7 @@ void eraseBoard()
 
 Coord flipX(Coord coord, uint8_t config)
 {
-    return {coord.x, config == 1 ? coord.y : static_cast<int8_t>(-coord.y)};
+    return {coord.x, config == 0 ? coord.y : static_cast<int8_t>(-coord.y)};
 }
 
 Coord rotateCw(Coord coord, uint8_t config)
@@ -103,7 +103,7 @@ Coord rotateCw(Coord coord, uint8_t config)
     Coord result = coord;
     for (uint8_t i = 0; i < config; i++)
     {
-        result = {coord.y, static_cast<int8_t>(-coord.x)};
+        result = {result.y, static_cast<int8_t>(-result.x)};
     }
     return result;
 }
@@ -150,7 +150,7 @@ bool fits(Board &board, std::vector<Coord> piece)
     return true;
 }
 
-void place(Board &board, std::vector<Coord> &piece, Piece color)
+void place(Board &board, const std::vector<Coord> &piece, Piece color)
 {
     for (auto coord : piece)
     {
@@ -160,5 +160,5 @@ void place(Board &board, std::vector<Coord> &piece, Piece color)
 
 uint64_t getHash(Coord piece)
 {
-    return (piece.x << 8) | piece.y;
+    return (piece.y << 8) | piece.x;
 }
