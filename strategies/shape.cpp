@@ -6,7 +6,6 @@ namespace ShapeStrategy
 {
     struct ShapeData
     {
-        Piece piece;
         std::vector<std::vector<Coord>> orientations;
     };
 
@@ -95,10 +94,6 @@ namespace ShapeStrategy
         std::vector<ShapeData> allOrientations = {};
         for (size_t i = 0; i < colorData.size(); i++)
         {
-            if (i == Piece::Empty)
-            {
-                continue;
-            }
             std::vector<std::vector<Coord>> positionPermutations = {};
             auto &shape = colorData[i].shape;
             for (uint8_t r = 0; r < 4; r++)
@@ -110,7 +105,7 @@ namespace ShapeStrategy
                 }
             }
             std::vector<std::vector<Coord>> deduplicatedOrientations = deduplicateOrientations(positionPermutations);
-            ShapeData shapeData = {static_cast<Piece>(i), deduplicatedOrientations};
+            ShapeData shapeData = {deduplicatedOrientations};
             allOrientations.push_back(shapeData);
         }
         shapeOrientations = allOrientations;
@@ -241,9 +236,10 @@ namespace ShapeStrategy
 
         createShapeOrientations();
         // dfs(board, allPieces);
-        for (const auto &orientation : shapeOrientations)
+        for (uint8_t i = 0; i < shapeOrientations.size(); i++)
         {
-            std::cout << "Piece: " << (int)orientation.piece << std::endl;
+            auto &orientation = shapeOrientations[i];
+            std::cout << "Piece: " << (int)i << std::endl;
             for (auto shape : orientation.orientations)
             {
                 while (!fits(board, shape))
@@ -257,7 +253,7 @@ namespace ShapeStrategy
 
                 Board boardCopy;
                 copyBoard(board, boardCopy);
-                place(boardCopy, shape, orientation.piece);
+                place(boardCopy, shape, static_cast<Piece>(i));
                 printBoard(boardCopy);
                 std::cout << "[ ";
                 for (auto coord : shape)
