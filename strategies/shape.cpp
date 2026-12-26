@@ -192,22 +192,19 @@ namespace ShapeStrategy
         {
             for (uint8_t j = 0; j < BOARD_HEIGHT; j++)
             {
-                for (uint8_t r = 0; r < 4; r++)
+                for (auto &orientation : shapeOrientations[piece].orientations)
                 {
-                    for (uint8_t f = 0; f < 2; f++)
+                    std::vector<Coord> permutation = getPermutation(orientation, i, j, 0, 0);
+                    Board boardCopy = {};
+                    copyBoard(board, boardCopy);
+                    if (fits(boardCopy, permutation))
                     {
-                        std::vector<Coord> permutation = getPermutation(shape, i, j, r, f);
-                        Board boardCopy = {};
-                        copyBoard(board, boardCopy);
-                        if (fits(boardCopy, permutation))
+                        place(boardCopy, permutation, piece);
+                        bool success = dfs(boardCopy, remaining_pieces);
+                        if (success)
                         {
-                            place(boardCopy, permutation, piece);
-                            bool success = dfs(boardCopy, remaining_pieces);
-                            if (success)
-                            {
-                                copyBoard(boardCopy, board);
-                                return true;
-                            }
+                            copyBoard(boardCopy, board);
+                            return true;
                         }
                     }
                 }
@@ -235,35 +232,6 @@ namespace ShapeStrategy
         };
 
         createShapeOrientations();
-        // dfs(board, allPieces);
-        for (uint8_t i = 0; i < shapeOrientations.size(); i++)
-        {
-            auto &orientation = shapeOrientations[i];
-            std::cout << "Piece: " << (int)i << std::endl;
-            for (auto shape : orientation.orientations)
-            {
-                while (!fits(board, shape))
-                {
-                    for (auto &coord : shape)
-                    {
-                        coord.x++;
-                        coord.y++;
-                    }
-                }
-
-                Board boardCopy;
-                copyBoard(board, boardCopy);
-                place(boardCopy, shape, static_cast<Piece>(i));
-                printBoard(boardCopy);
-                std::cout << "[ ";
-                for (auto coord : shape)
-                {
-                    std::cout << "(" << (int)coord.x << ", " << (int)coord.y << ") ";
-                }
-                std::cout << "]\n"
-                          << std::endl;
-            }
-            std::cout << std::endl;
-        }
+        dfs(board, allPieces);
     }
 }
