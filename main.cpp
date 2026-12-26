@@ -20,10 +20,7 @@ uint8_t getNumBorderingSlots(
     std::unordered_set<uint64_t> &visited,
     bool findEmpty = true)
 {
-    if (piece.x >= BOARD_WIDTH ||
-        piece.x < 0 ||
-        piece.y >= BOARD_HEIGHT ||
-        piece.y < 0 ||
+    if (!inBounds(board, piece) ||
         (board[piece.x][piece.y] != Piece::Empty) == findEmpty ||
         visited.find(getHash(piece)) != visited.end())
     {

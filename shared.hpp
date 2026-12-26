@@ -163,15 +163,19 @@ void copyBoard(Piece source[BOARD_WIDTH][BOARD_HEIGHT], Piece target[BOARD_WIDTH
     }
 }
 
-bool fits(Board &board, std::vector<Coord> permutation)
+bool inBounds(Board &board, Coord coord)
 {
-    for (const auto coord : permutation)
+    return coord.x < BOARD_WIDTH &&
+           coord.x >= 0 &&
+           coord.y < BOARD_HEIGHT &&
+           coord.y >= 0;
+}
+
+bool fits(Board &board, std::vector<Coord> piece)
+{
+    for (const auto coord : piece)
     {
-        if (coord.x >= BOARD_WIDTH ||
-            coord.x < 0 ||
-            coord.y >= BOARD_HEIGHT ||
-            coord.y < 0 ||
-            board[coord.x][coord.y] != Piece::Empty)
+        if (!inBounds(board, coord) || board[coord.x][coord.y] != Piece::Empty)
         {
             return false;
         }
