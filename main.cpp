@@ -6,6 +6,6 @@ int main(int argc, char **argv)
 {
     Board board = {};
     DeduplicatedGapSizeStrategy::run(board);
-    std::cout << "Final result:" << std::endl;
+    std::cout << "\nFinal result:" << std::endl;
     printBoard(board);
 }
