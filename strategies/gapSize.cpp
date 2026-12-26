@@ -67,8 +67,10 @@ bool dfs(Board &board, std::vector<Piece> remaining_pieces)
     {
         return true;
     }
-    // eraseBoard();
-    // printBoard(board);
+    #ifdef VISUALIZE_SEARCH
+    eraseBoard();
+    printBoard(board);
+    #endif
     if (!isPossibleConfig(board, remaining_pieces))
     {
         return false;

@@ -1,3 +1,5 @@
+#define VISUALIZE_SEARCH
+
 #pragma once
 #include <iostream>
 #include <cstdint>
