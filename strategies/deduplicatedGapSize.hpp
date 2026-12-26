@@ -1,7 +1,7 @@
 #pragma once
 #include "../shared.hpp"
 
-namespace ShapeStrategy
+namespace DeduplicatedGapSizeStrategy
 {
     void run(Board &board);
 }

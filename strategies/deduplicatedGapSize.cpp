@@ -1,8 +1,8 @@
-#include "shape.hpp"
+#include "deduplicatedGapSize.hpp"
 #include <unordered_set>
 #include <algorithm>
 
-namespace ShapeStrategy
+namespace DeduplicatedGapSizeStrategy
 {
     struct ShapeData
     {

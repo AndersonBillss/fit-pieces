@@ -5,4 +5,4 @@ run: build
 
 build:
 	mkdir -p out
-	g++ main.cpp shared.cpp strategies/gapSize.cpp strategies/shape.cpp -o out/fit-pieces
+	g++ main.cpp shared.cpp strategies/gapSize.cpp strategies/deduplicatedGapSize.cpp -o out/fit-pieces
