@@ -1,9 +1,10 @@
 #include "shared.hpp"
 #include "strategies/gapSize.hpp"
+#include "strategies/shape.hpp"
 
 int main(int argc, char **argv)
 {
     Board board = {};
-    gapSizeStrategy(board);
+    ShapeStrategy::run(board);
     printBoard(board);
 }

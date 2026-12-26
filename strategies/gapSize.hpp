@@ -1,4 +1,7 @@
 #pragma once
 #include "../shared.hpp"
 
-void gapSizeStrategy(Board &board);
+namespace GapSizeStrategy
+{
+    void run(Board &board);
+}

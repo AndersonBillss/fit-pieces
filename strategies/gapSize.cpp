@@ -1,128 +1,131 @@
 #include "gapSize.hpp"
 #include <unordered_set>
 
-std::vector<Coord> getPermutation(std::vector<Coord> &coords, uint8_t x, uint8_t y, uint8_t r, uint8_t f)
+namespace GapSizeStrategy
 {
-    std::vector<Coord> result = {};
-    for (const auto coord : coords)
+    std::vector<Coord> getPermutation(std::vector<Coord> &coords, uint8_t x, uint8_t y, uint8_t r, uint8_t f)
     {
-        Coord flipped = flipX(coord, f);
-        Coord rotated = rotateCw(flipped, r);
-        Coord translated = {static_cast<int8_t>(x + rotated.x), static_cast<int8_t>(y + rotated.y)};
-        result.push_back(translated);
-    }
-    return result;
-}
-
-uint8_t getNumBorderingSlots(
-    Board &board,
-    Coord piece,
-    std::unordered_set<uint64_t> &visited,
-    bool findEmpty = true)
-{
-    if (!inBounds(board, piece) ||
-        (board[piece.x][piece.y] != Piece::Empty) == findEmpty ||
-        visited.find(getHash(piece)) != visited.end())
-    {
-        return 0;
-    }
-    visited.emplace(getHash(piece));
-    uint8_t numBorderingRight = getNumBorderingSlots(board, {static_cast<int8_t>(piece.x + 1), piece.y}, visited);
-    uint8_t numBorderingLeft = getNumBorderingSlots(board, {static_cast<int8_t>(piece.x - 1), piece.y}, visited);
-    uint8_t numBorderingDown = getNumBorderingSlots(board, {piece.x, static_cast<int8_t>(piece.y + 1)}, visited);
-    uint8_t numBorderingUp = getNumBorderingSlots(board, {piece.x, static_cast<int8_t>(piece.y - 1)}, visited);
-    return 1 + numBorderingRight + numBorderingDown + numBorderingUp + numBorderingLeft;
-}
-
-bool isPossibleConfig(Board &board, std::vector<Piece> &remaining_pieces)
-{
-    size_t smallestPiece = 100;
-    for (auto piece : remaining_pieces)
-    {
-        size_t pieceSize = getShape(piece).size();
-        if (pieceSize < smallestPiece)
+        std::vector<Coord> result = {};
+        for (const auto coord : coords)
         {
-            smallestPiece = pieceSize;
+            Coord flipped = flipX(coord, f);
+            Coord rotated = rotateCw(flipped, r);
+            Coord translated = {static_cast<int8_t>(x + rotated.x), static_cast<int8_t>(y + rotated.y)};
+            result.push_back(translated);
         }
+        return result;
     }
 
-    std::unordered_set<uint64_t> visited = {};
-    for (int8_t i = 0; i < BOARD_WIDTH; i++)
+    uint8_t getNumBorderingSlots(
+        Board &board,
+        Coord piece,
+        std::unordered_set<uint64_t> &visited,
+        bool findEmpty = true)
     {
-        for (int8_t j = 0; j < BOARD_HEIGHT; j++)
+        if (!inBounds(board, piece) ||
+            (board[piece.x][piece.y] != Piece::Empty) == findEmpty ||
+            visited.find(getHash(piece)) != visited.end())
         {
-            uint8_t numBordering = getNumBorderingSlots(board, {i, j}, visited);
-            if (numBordering > 0 && numBordering < smallestPiece)
+            return 0;
+        }
+        visited.emplace(getHash(piece));
+        uint8_t numBorderingRight = getNumBorderingSlots(board, {static_cast<int8_t>(piece.x + 1), piece.y}, visited);
+        uint8_t numBorderingLeft = getNumBorderingSlots(board, {static_cast<int8_t>(piece.x - 1), piece.y}, visited);
+        uint8_t numBorderingDown = getNumBorderingSlots(board, {piece.x, static_cast<int8_t>(piece.y + 1)}, visited);
+        uint8_t numBorderingUp = getNumBorderingSlots(board, {piece.x, static_cast<int8_t>(piece.y - 1)}, visited);
+        return 1 + numBorderingRight + numBorderingDown + numBorderingUp + numBorderingLeft;
+    }
+
+    bool isPossibleConfig(Board &board, std::vector<Piece> &remaining_pieces)
+    {
+        size_t smallestPiece = 100;
+        for (auto piece : remaining_pieces)
+        {
+            size_t pieceSize = getShape(piece).size();
+            if (pieceSize < smallestPiece)
             {
-                return false;
+                smallestPiece = pieceSize;
             }
         }
-    }
-    return true;
-}
 
-bool dfs(Board &board, std::vector<Piece> remaining_pieces)
-{
-    if (remaining_pieces.size() == 0)
-    {
+        std::unordered_set<uint64_t> visited = {};
+        for (int8_t i = 0; i < BOARD_WIDTH; i++)
+        {
+            for (int8_t j = 0; j < BOARD_HEIGHT; j++)
+            {
+                uint8_t numBordering = getNumBorderingSlots(board, {i, j}, visited);
+                if (numBordering > 0 && numBordering < smallestPiece)
+                {
+                    return false;
+                }
+            }
+        }
         return true;
     }
-    #ifdef VISUALIZE_SEARCH
-    eraseBoard();
-    printBoard(board);
-    #endif
-    if (!isPossibleConfig(board, remaining_pieces))
-    {
-        return false;
-    }
-    Piece piece = remaining_pieces[remaining_pieces.size() - 1];
-    std::vector<Coord> &shape = getShape(piece);
-    remaining_pieces.pop_back();
 
-    for (uint8_t i = 0; i < BOARD_WIDTH; i++)
+    bool dfs(Board &board, std::vector<Piece> remaining_pieces)
     {
-        for (uint8_t j = 0; j < BOARD_HEIGHT; j++)
+        if (remaining_pieces.size() == 0)
         {
-            for (uint8_t r = 0; r < 4; r++)
+            return true;
+        }
+#ifdef VISUALIZE_SEARCH
+        eraseBoard();
+        printBoard(board);
+#endif
+        if (!isPossibleConfig(board, remaining_pieces))
+        {
+            return false;
+        }
+        Piece piece = remaining_pieces[remaining_pieces.size() - 1];
+        std::vector<Coord> &shape = getShape(piece);
+        remaining_pieces.pop_back();
+
+        for (uint8_t i = 0; i < BOARD_WIDTH; i++)
+        {
+            for (uint8_t j = 0; j < BOARD_HEIGHT; j++)
             {
-                for (uint8_t f = 0; f < 2; f++)
+                for (uint8_t r = 0; r < 4; r++)
                 {
-                    std::vector<Coord> permutation = getPermutation(shape, i, j, r, f);
-                    Board boardCopy = {};
-                    copyBoard(board, boardCopy);
-                    if (fits(boardCopy, permutation))
+                    for (uint8_t f = 0; f < 2; f++)
                     {
-                        place(boardCopy, permutation, piece);
-                        bool success = dfs(boardCopy, remaining_pieces);
-                        if (success)
+                        std::vector<Coord> permutation = getPermutation(shape, i, j, r, f);
+                        Board boardCopy = {};
+                        copyBoard(board, boardCopy);
+                        if (fits(boardCopy, permutation))
                         {
-                            copyBoard(boardCopy, board);
-                            return true;
+                            place(boardCopy, permutation, piece);
+                            bool success = dfs(boardCopy, remaining_pieces);
+                            if (success)
+                            {
+                                copyBoard(boardCopy, board);
+                                return true;
+                            }
                         }
                     }
                 }
             }
         }
+        return false;
     }
-    return false;
-}
 
-void gapSizeStrategy(Board &board)
-{
-    initializeBoard(board);
-    std::vector<Piece> allPieces = {
-        Red,
-        Orange,
-        Yellow,
-        Lime,
-        Green,
-        LightBlue,
-        Blue,
-        Purple,
-        Magenta,
-        Pink,
-        White,
-        Gray,
-    };
-    dfs(board, allPieces);
+    void run(Board &board)
+    {
+        initializeBoard(board);
+        std::vector<Piece> allPieces = {
+            Red,
+            Orange,
+            Yellow,
+            Lime,
+            Green,
+            LightBlue,
+            Blue,
+            Purple,
+            Magenta,
+            Pink,
+            White,
+            Gray,
+        };
+        dfs(board, allPieces);
+    }
 }
