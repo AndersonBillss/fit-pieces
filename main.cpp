@@ -5,7 +5,7 @@
 int main(int argc, char **argv)
 {
     Board board = {};
-    GapSizeStrategy::run(board);
+    DeduplicatedGapSizeStrategy::run(board);
     std::cout << "Final result:" << std::endl;
     printBoard(board);
 }

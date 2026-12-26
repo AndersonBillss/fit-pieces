@@ -176,14 +176,15 @@ namespace DeduplicatedGapSizeStrategy
         {
             return true;
         }
-#ifdef VISUALIZE_SEARCH
-        eraseBoard();
-        printBoard(board);
-#endif
         if (!isPossibleConfig(board, remaining_pieces))
         {
             return false;
         }
+#ifdef VISUALIZE_SEARCH
+        eraseBoard();
+        std::cout << "\n";
+        printBoard(board);
+#endif
         Piece piece = remaining_pieces[remaining_pieces.size() - 1];
         std::vector<Coord> &shape = getShape(piece);
         remaining_pieces.pop_back();
